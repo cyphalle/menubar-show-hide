@@ -1,0 +1,56 @@
+#!/bin/bash
+#
+# toggle-menubar - Bascule la visibilité de la barre des menus macOS
+#
+# Usage:
+#   toggle-menubar        # Bascule l'état
+#   toggle-menubar show   # Affiche la barre
+#   toggle-menubar hide   # Masque la barre
+#   toggle-menubar status # Affiche l'état actuel
+
+get_status() {
+    local hidden
+    hidden=$(osascript -e 'tell application "System Events" to get autohide menu bar of dock preferences')
+    if [[ "$hidden" == "true" ]]; then
+        echo "hidden"
+    else
+        echo "visible"
+    fi
+}
+
+show_menubar() {
+    osascript -e 'tell application "System Events" to tell dock preferences to set autohide menu bar to false'
+    echo "Barre des menus: visible"
+}
+
+hide_menubar() {
+    osascript -e 'tell application "System Events" to tell dock preferences to set autohide menu bar to true'
+    echo "Barre des menus: masquée"
+}
+
+toggle_menubar() {
+    if [[ "$(get_status)" == "hidden" ]]; then
+        show_menubar
+    else
+        hide_menubar
+    fi
+}
+
+case "${1:-toggle}" in
+    show)
+        show_menubar
+        ;;
+    hide)
+        hide_menubar
+        ;;
+    status)
+        echo "Barre des menus: $(get_status)"
+        ;;
+    toggle|"")
+        toggle_menubar
+        ;;
+    *)
+        echo "Usage: toggle-menubar [show|hide|status|toggle]"
+        exit 1
+        ;;
+esac
